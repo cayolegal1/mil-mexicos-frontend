@@ -1,0 +1,85 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+.menu {
+  display: none;
+}
+// 540px
+@include xsm-sm {
+  .menu {
+    position: fixed;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    background: var(--white);
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 20px;
+    z-index: 10;
+    border-top: 1px solid #d0d4dc;
+    a,
+    button {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.3s ease;
+      background: transparent;
+      border-radius: 6px;
+      position: relative;
+      &::before {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: calc(100% + 4px);
+        height: calc(100% + 4px);
+        content: "";
+        transform: translate(-50%, -50%);
+        border-radius: 6px;
+        transition: 0.3s ease;
+        opacity: 0;
+        background: linear-gradient(
+          103.66deg,
+          rgba(66, 223, 211, 1) 17%,
+          rgba(75, 149, 254, 1) 24%,
+          rgba(141, 153, 255, 1) 35%,
+          rgba(91, 236, 140, 1) 58%,
+          rgba(206, 225, 31, 1) 70%,
+          rgba(255, 186, 113, 1) 83.33%,
+          rgba(175, 108, 247, 1) 92%
+        );
+        pointer-events: none;
+      }
+      &::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        content: "";
+        transform: translate(-50%, -50%);
+        border-radius: 6px;
+        transition: 0.3s ease;
+        background: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+      }
+      svg {
+        width: 16px;
+        height: 16px;
+        color: #14171f;
+        position: relative;
+        z-index: 2;
+      }
+    }
+    :global .active {
+      opacity: 1;
+      &::before {
+        opacity: 1;
+      }
+      &::after {
+        opacity: .95;
+      }
+    }
+  }
+}

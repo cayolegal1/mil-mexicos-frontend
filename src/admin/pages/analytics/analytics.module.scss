@@ -1,0 +1,342 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+.dash {
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -12px;
+  }
+}
+.info {
+  margin-bottom: 32px;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -12px 32px;
+  &Item {
+    width: calc(25% - 24px);
+    padding: 16px 24px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1),
+      0px 1px 2px -1px rgba(0, 0, 0, 0.1);
+    border-radius: 14px;
+    margin: 0 12px;
+    transition: 0.3s ease;
+    &:hover {
+      border-color: var(--primary);
+    }
+    &.positive {
+      .infoItem {
+        &__top {
+          & > span {
+            color: #00c950;
+          }
+        }
+        &__foot {
+          p {
+            color: #00c950;
+          }
+        }
+      }
+    }
+    &.negative {
+      .infoItem {
+        &__top {
+          & > span {
+            color: #e7000b;
+            svg {
+              transform: scaleY(-1);
+            }
+          }
+        }
+        &__foot {
+          p {
+            color: #e7000b;
+          }
+        }
+      }
+    }
+    &:nth-child(2) {
+      .infoItem {
+        &__icon {
+          background: linear-gradient(135deg, #00c950 0%, #008236 100%);
+        }
+      }
+    }
+    &:nth-child(3) {
+      .infoItem {
+        &__icon {
+          background: linear-gradient(135deg, #ff6900 0%, #ca3500 100%);
+        }
+      }
+    }
+    &:nth-child(4) {
+      .infoItem {
+        &__icon {
+          background: linear-gradient(135deg, #ad46ff 0%, #8200db 100%);
+        }
+      }
+    }
+    &__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      & > span {
+        width: 16px;
+        height: 16px;
+        display: flex;
+        margin-left: 16px;
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+    }
+    &__icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #2b7fff 0%, #1447e6 100%);
+      border-radius: 14px;
+      margin-right: 16px;
+      color: var(--white);
+      svg {
+        width: 50%;
+        height: 50%;
+      }
+    }
+    &__text {
+      flex: 1;
+      p {
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 20px;
+        color: #737373;
+      }
+      h4 {
+        font-weight: 700;
+        color: #0a0a0a;
+        word-break: break-all;
+      }
+    }
+    &__foot {
+      p {
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+  }
+}
+.content {
+  width: calc(50% - 24px);
+  margin: 16px 12px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1),
+    0px 1px 2px -1px rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  &.big {
+    width: calc(66% - 24px);
+    .content {
+      &__chart {
+        padding-bottom: 50%;
+      }
+    }
+  }
+  &.sm {
+    width: calc(34% - 24px);
+  }
+  &__title {
+    margin-bottom: 30px;
+  }
+  &__chart {
+    width: 100%;
+    position: relative;
+    padding-bottom: 68%;
+    display: flex;
+    border-radius: 10px;
+    border: 1px solid #cad5e2;
+    overflow: hidden;
+    background: var(--white);
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      @include fullImage;
+    }
+  }
+  &__col {
+    display: flex;
+    flex-direction: column;
+  }
+  &Item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    &:last-child {
+      margin: 0;
+    }
+    h6 {
+      color: #0a0a0a;
+      font-weight: 500;
+      &:last-child {
+        font-weight: 700;
+      }
+    }
+  }
+}
+// 1380px
+@include xxxlg-xxxxlg {
+  .info {
+    margin: 0 -6px 20px;
+    &Item {
+      margin: 0 6px;
+      width: calc(25% - 12px);
+      padding: 16px;
+      &__icon {
+        width: 36px;
+        height: 36px;
+        margin-right: 10px;
+        border-radius: 10px;
+      }
+      &__top {
+        & > span {
+          margin-left: 10px;
+        }
+      }
+      &__text {
+        p {
+          font-size: 12px;
+        }
+      }
+    }
+  }
+  .dash {
+    &__row {
+      margin: 0 -6px;
+    }
+  }
+  .content {
+    width: calc(50% - 12px);
+    margin: 10px 6px;
+    &.big {
+      width: calc(66% - 12px);
+    }
+    &.sm {
+      width: calc(34% - 12px);
+    }
+    &__title {
+      margin-bottom: 24px;
+    }
+  }
+}
+// 930px
+@include md-lg {
+  .info {
+    flex-wrap: wrap;
+    margin: 0 -8px 12px;
+    &Item {
+      width: calc(50% - 16px);
+      margin: 8px;
+      padding: 16px 20px;
+    }
+  }
+  .content {
+    width: calc(50% - 12px);
+    margin: 10px 6px;
+    &.big {
+      width: calc(60% - 12px);
+    }
+    &.sm {
+      width: calc(40% - 12px);
+    }
+  }
+}
+// 750px
+@include sm-md {
+  .dash {
+    &__row {
+      flex-direction: column;
+      margin: 0;
+    }
+  }
+  .content {
+    width: 100% !important;
+    padding: 20px;
+    margin: 0 0 16px 0;
+    &:last-child {
+      margin: 0;
+    }
+    &__title {
+      margin-bottom: 20px;
+    }
+    &Item {
+      margin-bottom: 12px;
+    }
+  }
+}
+// 540px
+@include xsm-sm {
+  .info {
+    flex-direction: column;
+    margin: 0 0 20px 0;
+    &Item {
+      width: 100%;
+      margin: 0 0 12px 0;
+      padding: 16px;
+      &:last-child {
+        margin: 0;
+      }
+      &__icon {
+        width: 48px;
+        height: 48px;
+        margin-right: 16px;
+        border-radius: 14px;
+      }
+      &__top {
+        & > span {
+          margin-left: 12px;
+        }
+      }
+      &__text {
+        h4 {
+          font-size: 24px;
+        }
+        p {
+          font-size: 14px;
+        }
+      }
+    }
+  }
+  .content {
+    padding: 16px;
+    &__title {
+      margin-bottom: 20px;
+    }
+    h6 {
+      font-size: 14px;
+    }
+    p {
+      font-size: 12px;
+    }
+  }
+  .activity {
+    &Item {
+      margin-bottom: 8px;
+    }
+  }
+  .stats {
+    &Item {
+      margin-bottom: 12px;
+    }
+  }
+}

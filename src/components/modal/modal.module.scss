@@ -1,0 +1,84 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+.modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1001;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  overflow: hidden;
+  overflow-y: auto;
+  &.big {
+    .modal {
+      &__inner {
+        max-width: 704px;
+        padding: 0;
+      }
+    }
+  }
+  &.sm {
+    .modal {
+      &__inner {
+        max-width: 552px;
+        padding: 24px;
+      }
+    }
+  }
+  &__inner {
+    width: 100%;
+    max-width: 580px;
+    margin: auto;
+    background: #ffffff;
+    box-shadow: 0px 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0px 2px 4px -2px rgba(0, 0, 0, 0.1);
+    border-radius: 16px;
+    position: relative;
+    &-close {
+      display: none;
+    }
+  }
+  &__head {
+    margin-bottom: 16px;
+    &-title {
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 18px;
+      letter-spacing: -0.45px;
+      color: var(--main2);
+      margin-bottom: 6px;
+    }
+    &-text {
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--gray);
+    }
+  }
+  &__body {
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 73px);
+  }
+}
+// 540px
+@include xsm-sm {
+  .modal {
+    &.sm {
+      .modal {
+        &__inner {
+          padding: 18px;
+        }
+      }
+    }
+    &__inner {
+      border-radius: 16px 16px 0 0;
+      max-height: 90%;
+      margin: auto 0 0 0;
+      overflow-y: auto;
+      box-shadow: unset;
+      background: #fff;
+    }
+  }
+}

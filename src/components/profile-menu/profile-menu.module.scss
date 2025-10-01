@@ -1,0 +1,115 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+.profile {
+  &__user {
+    display: flex;
+    align-items: center;
+    padding: 8px 4px;
+  }
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 8px;
+    img {
+      @include fullImage;
+    }
+  }
+  &__name {
+    flex: 1;
+    h6 {
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      color: #14171f;
+    }
+    p {
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #677084;
+    }
+  }
+  &Menu {
+    position: fixed;
+    top: 80px;
+    left: 283px;
+    padding: 12px 8px 16px;
+    background: #ffffff;
+    box-shadow: 0px 0px 24px rgba(228, 232, 247, 0.8);
+    border-radius: 10px;
+    width: 270px;
+    z-index: 300;
+    &.sm {
+      left: 70px;
+    }
+  }
+  &__group {
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 12px;
+    padding-bottom: 5px;
+    &:last-child {
+      margin: 0;
+      border: unset;
+    }
+    a {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 100%;
+      color: #14171f;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      &:hover {
+        background: #eef2ff;
+        opacity: 1;
+      }
+      &:last-child {
+        margin: 0;
+      }
+      &.active {
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+        b {
+          font-weight: 600;
+          font-size: 14px;
+          line-height: 18px;
+          letter-spacing: 0.5px;
+          background: linear-gradient(90deg, #4338ca 0%, #6366f1 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          text-fill-color: transparent;
+        }
+      }
+      svg {
+        width: 16px;
+        height: 16px;
+        margin-right: 12px;
+      }
+      b {
+        font-weight: 400;
+      }
+    }
+  }
+}
+// 540px
+@include xsm-sm {
+  .profile {
+    &Menu {
+      left: 50%;
+      width: 100%;
+      max-width: 270px;
+      top: 75px;
+      transform: translate(-50%, 0);
+      &.sm {
+        left: 50%;
+      }
+    }
+  }
+}

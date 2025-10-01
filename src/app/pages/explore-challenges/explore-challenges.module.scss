@@ -1,0 +1,131 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+.explore {
+  padding-left: 24px;
+  &Head {
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    &__title {
+      flex: 1;
+      h4 {
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 36px;
+        color: #14171f;
+      }
+      p {
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 24px;
+        color: #4a5264;
+      }
+    }
+    &__buttons {
+      display: flex;
+      button {
+        margin-right: 8px;
+        padding: 10px 16px !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        line-height: 20px !important;
+        box-shadow: unset !important;
+        &:last-child {
+          margin: 0;
+        }
+      }
+    }
+  }
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -9px;
+  }
+  &__foot {
+    display: flex;
+    justify-content: center;
+    padding-top: 16px;
+  }
+  &Item {
+    width: calc(25% - 18px);
+    margin: 9px;
+    cursor: pointer;
+    &:hover {
+      img {
+        transform: scale(1.1);
+      }
+    }
+    &__image {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      padding-bottom: 68%;
+      position: relative;
+      margin-bottom: 8px;
+      img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        @include fullImage;
+        transition: 0.3s ease;
+      }
+    }
+    &__content {
+      h6 {
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 24px;
+        color: #14171f;
+      }
+    }
+  }
+}
+// 1180px
+@include xlg-xxlg {
+  .explore {
+    padding: 0;
+  }
+}
+// 930px
+@include md-lg {
+  .explore {
+    &Item {
+      width: calc(33.3% - 18px);
+    }
+  }
+}
+// 750px
+@include sm-md {
+  .explore {
+    &Item {
+      width: calc(50% - 18px);
+    }
+  }
+}
+// 540px
+@include xsm-sm {
+  .explore {
+    &Head {
+      flex-direction: column;
+      &__title {
+        width: 100%;
+        margin-bottom: 16px;
+      }
+      &__buttons {
+        width: 100%;
+      }
+    }
+    &__row {
+      flex-direction: column;
+      margin: 0;
+    }
+    &Item {
+      width: 100%;
+      margin: 0 0 16px 0;
+      &:last-child {
+        margin: 0;
+      }
+    }
+  }
+}

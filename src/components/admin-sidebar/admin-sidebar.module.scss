@@ -1,0 +1,221 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 100%;
+  background: #1d293d;
+  font-family: var(--geist-font);
+  &__inner {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 24px 30px;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  &__top {
+    margin-bottom: 32px;
+  }
+  &__logo {
+    width: 243px;
+    display: flex;
+    img {
+      width: 100%;
+    }
+  }
+  &__links {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 32px;
+  }
+  &__col {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24px;
+    &:last-child {
+      margin: 0;
+    }
+    h6 {
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #90a1b9;
+      margin-bottom: 12px;
+    }
+    a {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 24px;
+      color: #cad5e2;
+      transition: 0.3s ease;
+      background-color: transparent;
+      cursor: pointer;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border-right: 2px solid transparent;
+      margin-bottom: 4px;
+      &:last-child {
+        margin: 0;
+      }
+      &:hover {
+        opacity: 1;
+        background: rgba(43, 127, 255, 0.1);
+        color: #51a2ff;
+      }
+      &.active {
+        opacity: 1;
+        background: rgba(43, 127, 255, 0.1);
+        color: #51a2ff;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+      }
+      span {
+        font-weight: 500;
+        font-size: 12px;
+        line-height: 16px;
+        color: #ffffff;
+        padding: 3px 9px;
+        background: #e7000b;
+        border-radius: 8px;
+        margin: 0 0 0 auto;
+      }
+    }
+  }
+  :global .active {
+    opacity: 1;
+    background: rgba(43, 127, 255, 0.1);
+    color: #51a2ff;
+    border-color: #51a2ff;
+  }
+  &__foot {
+    margin: auto 0 0 0;
+    padding-top: 24px;
+    border-top: 1px solid #314158;
+  }
+}
+.profile {
+  display: flex;
+  align-items: center;
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 12px;
+    background: linear-gradient(135deg, #2b7fff 0%, #1447e6 100%);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--white);
+    position: relative;
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      @include fullImage;
+    }
+    p {
+      color: var(--white);
+    }
+  }
+  &__name {
+    width: calc(100% - 44px);
+    h6 {
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--white);
+    }
+    p {
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #90a1b9;
+    }
+  }
+}
+
+// 1380px
+@include xxxlg-xxxxlg {
+  .sidebar {
+  }
+}
+// 1250px
+@include xlg-xxlg-extra {
+  .sidebar {
+  }
+}
+// 1180px
+@include xlg-xxlg {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba($color: #000000, $alpha: 0.5);
+    transform: translateX(-100%);
+    z-index: 200;
+    transition: 0.3s ease;
+    &.active {
+      transform: translate(0);
+    }
+    &__inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      max-width: 320px;
+      height: 100%;
+      overflow-y: auto;
+      background: #1d293d;
+    }
+  }
+}
+// 1024px
+@include lg-xlg {
+  .sidebar {
+  }
+}
+// 930px
+@include md-lg {
+  .sidebar {
+  }
+}
+// 750px
+@include sm-md {
+  .sidebar {
+  }
+}
+// 650px
+@include sm-md-extra {
+  .sidebar {
+  }
+}
+// 540px
+@include xsm-sm {
+  .sidebar {
+  }
+}
+// 440px
+@include xxsm-xsm {
+  .sidebar {
+  }
+}

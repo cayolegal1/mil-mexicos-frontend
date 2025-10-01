@@ -1,0 +1,296 @@
+@use "@/assets/css/components/1-main/mixin.scss" as *;
+h1 {
+  font-weight: 500;
+  font-size: 77px;
+  line-height: 90px;
+  &.sm {
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 36px;
+    color: #0f172b;
+  }
+}
+
+h2 {
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 110%;
+  &.big {
+    font-weight: 500;
+    font-size: 77px;
+    line-height: 90px;
+  }
+}
+
+h3 {
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 32px;
+  &.big {
+    font-family: var(--inter-font);
+    font-weight: 600;
+    font-size: 48px;
+    line-height: 100%;
+  }
+}
+
+h4 {
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 32px;
+}
+h5 {
+}
+h6 {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+p {
+  color: #5e616e;
+  &.big {
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 28px;
+  }
+  &.ex {
+    font-weight: 500;
+    font-size: 40px;
+    line-height: 70px;
+    letter-spacing: -1.6px;
+  }
+}
+
+.main {
+  overflow: hidden;
+}
+// 1450px
+@include xxxxlg-xxxxxlg {
+  h1 {
+    font-size: 70px;
+    line-height: 120%;
+  }
+  h2 {
+    font-size: 60px;
+    line-height: 120%;
+    &.big {
+      font-size: 70px;
+      line-height: 120%;
+    }
+  }
+  h4 {
+    font-size: 20px;
+    line-height: 133%;
+  }
+  p {
+  }
+}
+// 1380px
+@include xxxlg-xxxxlg {
+  h1 {
+    font-size: 60px;
+  }
+  h2 {
+    font-size: 55px;
+    &.big {
+      font-size: 60px;
+    }
+  }
+  h3 {
+    &.big {
+      font-size: 44px;
+      line-height: 110%;
+    }
+  }
+
+  p {
+    &.ex {
+      font-size: 35px;
+      line-height: 140%;
+    }
+  }
+}
+// 1250px
+@include xlg-xxlg-extra {
+  h1 {
+    font-size: 55px;
+  }
+  h2 {
+    font-size: 50px;
+    &.big {
+      font-size: 55px;
+    }
+  }
+  p {
+    &.big {
+      font-size: 22px;
+      line-height: 120%;
+    }
+    &.ex {
+      font-size: 30px;
+    }
+  }
+}
+// 1180px
+@include xlg-xxlg {
+  .auto__container {
+    padding: 0 30px;
+  }
+  h1 {
+    font-size: 50px;
+  }
+  h2 {
+    font-size: 45px;
+    &.big {
+      font-size: 50px;
+    }
+  }
+  h3 {
+    &.big {
+      font-size: 40px;
+    }
+  }
+  h4 {
+  }
+  h5 {
+  }
+  p {
+    &.big {
+      font-size: 20px;
+    }
+    &.ex {
+      font-size: 25px;
+      letter-spacing: -0.8px;
+    }
+  }
+  body {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+// 1024px
+@include lg-xlg {
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  h1 {
+  }
+  h2 {
+  }
+}
+// 930px
+@include md-lg {
+  h1 {
+    font-size: 45px;
+  }
+  h2 {
+    font-size: 40px;
+    &.big {
+      font-size: 45px;
+    }
+  }
+  h3 {
+    font-size: 24px;
+    line-height: 120%;
+    &.big {
+      font-size: 36px;
+    }
+  }
+  h4 {
+  }
+  p {
+    &.big {
+      font-size: 18px;
+    }
+    &.ex {
+      font-size: 20px;
+    }
+  }
+}
+// 750px
+@include sm-md {
+  .auto__container {
+    padding: 0 20px;
+  }
+  h1 {
+    font-size: 40px;
+    &.sm {
+      font-size: 25px;
+      line-height: 30px;
+    }
+  }
+  h2 {
+    font-size: 35px;
+    &.big {
+      font-size: 40px;
+    }
+  }
+  p {
+  }
+  body {
+  }
+}
+// 540px
+@include xsm-sm {
+  .auto__container {
+    padding: 0 16px;
+    &.ex {
+      padding: 0;
+    }
+  }
+  h1 {
+    font-size: 35px;
+  }
+  h2 {
+    font-size: 30px;
+    &.big {
+      font-size: 35px;
+    }
+  }
+  h3 {
+    font-size: 20px;
+    &.big {
+      font-size: 32px;
+    }
+  }
+  h4 {
+  }
+  h5 {
+  }
+  p {
+    &.big {
+      font-size: 16px;
+    }
+  }
+  body {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+// 440px
+@include xxsm-xsm {
+  h1 {
+    font-size: 30px;
+    &.sm {
+      font-size: 22px;
+      line-height: 28px;
+    }
+  }
+  h2 {
+    font-size: 28px;
+    &.big {
+      font-size: 30px;
+    }
+  }
+}
+// 390px
+@include xxxsm-xxsm {
+}
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
