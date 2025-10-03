@@ -2,8 +2,8 @@ import React from "react";
 import styles from "./analytics.module.scss";
 import Info from "./components/info";
 import chart1 from "@/assets/images/admin/chart.webp";
-import chart2 from "@/assets/images/admin/chart-2.webp";
 import classNames from "classnames";
+import SimpleChart from "@/components/simple-chart/simple-chart";
 
 const Analytics = () => {
   return (
@@ -42,7 +42,7 @@ const Analytics = () => {
             <h6>Revenue Analytics</h6>
           </div>
           <div className={styles["content__chart"]}>
-            <img src={chart2} alt="chart" />
+            <SimpleChart />
           </div>
         </div>
         <div className={styles["content"]}>
@@ -50,7 +50,7 @@ const Analytics = () => {
             <h6>Geographic Distribution</h6>
           </div>
           <div className={styles["content__chart"]}>
-            <img src={chart2} alt="chart" />
+            <SimpleChart />
           </div>
         </div>
       </div>

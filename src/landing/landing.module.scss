@@ -52,18 +52,9 @@
         width: 100%;
       }
     }
+
     h1 {
       margin-bottom: 48px;
-      span {
-        position: relative;
-        z-index: 2;
-        background: url("../../src/assets/images/hero/bg.webp");
-        background-repeat: no-repeat;
-        background-size: cover;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-left: 5px;
-      }
     }
     p {
       font-family: var(--inter-font);
@@ -71,22 +62,88 @@
     }
   }
 }
-.videoText {
+.video-row {
+  display: flex;
+  align-items: center;
+}
+.video-text {
   position: relative;
-  display: inline-flex;
-  video {
+  width: 450px;
+  height: 90px;
+  display: inline-block;
+  overflow: hidden;
+  background: #e8ecf5;
+  margin-left: 8px;
+  .bg-video {
+    margin: 0 auto;
+    overflow: hidden;
+    width: 300%;
+    height: 300%;
     position: absolute;
-    top: 0;
-    left: 0;
+    top: 50%;
+    left: 50%;
+    @include transform;
+  }
+
+  svg {
+    position: absolute;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    top: 0;
+    left: 0;
+    text {
+      font-family: var(--main-font);
+      font-size: 77px;
+      line-height: 90px;
+      font-weight: 500;
+    }
+    rect {
+      mask: url("#mask");
+    }
+  }
+}
+#mask-bg {
+  background: #e8f2fc;
+}
+// 1450px
+@include xxxxlg-xxxxxlg {
+  .video-text {
+    width: 430px;
+    height: 80px;
+    margin: 0;
+    svg {
+      text {
+        font-size: 70px;
+        line-height: 120%;
+      }
+    }
   }
 }
 // 1380px
 @include xxxlg-xxxxlg {
   .hero {
     padding: 180px 0 30px;
+  }
+  .video-text {
+    width: 360px;
+    height: 65px;
+    margin: 0;
+    svg {
+      text {
+        font-size: 60px;
+      }
+    }
+  }
+}
+// 1250px
+@include xlg-xxlg-extra {
+  .video-text {
+    width: 330px;
+    svg {
+      text {
+        font-size: 55px;
+      }
+    }
   }
 }
 // 1180px
@@ -102,11 +159,31 @@
       }
     }
   }
+  .video-text {
+    width: 330px;
+    svg {
+      text {
+        font-size: 50px;
+      }
+    }
+  }
 }
 // 1024px
 @include lg-xlg {
   .hero {
     padding: 140px 0 30px;
+  }
+}
+// 930px
+@include md-lg {
+  .video-text {
+    width: 260px;
+    height: 50px;
+    svg {
+      text {
+        font-size: 40px;
+      }
+    }
   }
 }
 // 750px
@@ -122,6 +199,7 @@
       }
       &-image {
         width: 100%;
+        right: -50%;
       }
     }
   }
@@ -141,9 +219,19 @@
         width: 120%;
         right: 50%;
         transform: translate(50%, -30%);
+        top: 90%;
       }
       h1 {
         margin-bottom: 22px;
+      }
+    }
+  }
+  .video-text {
+    width: 220px;
+    height: 45px;
+    svg {
+      text {
+        font-size: 35px;
       }
     }
   }

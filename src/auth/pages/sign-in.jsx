@@ -35,7 +35,7 @@ const SignIn = () => {
         <CustomButton
           title="Log in"
           styleType="solid"
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/app/dashboard")}
         />
         <p>
           New to MilMexicos? <Link to="/auth/sign-up">Sign up</Link>

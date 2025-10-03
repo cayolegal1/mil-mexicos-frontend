@@ -650,31 +650,29 @@ export const dashItemsList = [
     id: "1",
     image: dashItem1,
     pro: true,
+    lat: 3.5952, // Example: Medan, Indonesia coordinates
+    lng: 98.6722,
   },
   {
-    id: "1",
-    image: dashItem1,
-    pro: true,
+    id: "2",
+    image: dashItem2,
+    pro: false,
+    lat: 3.5852,
+    lng: 98.6822,
   },
   {
-    id: "1",
-    image: dashItem1,
-    pro: true,
+    id: "3",
+    image: dashItem3,
+    lat: 3.6052,
+    lng: 98.6922,
+    pro: false,
   },
   {
-    id: "1",
-    image: dashItem1,
-    pro: true,
-  },
-  {
-    id: "1",
-    image: dashItem1,
-    pro: true,
-  },
-  {
-    id: "1",
-    image: dashItem1,
-    pro: true,
+    id: "4",
+    image: dashItem4,
+    lat: 3.5752,
+    lng: 98.6622,
+    pro: false,
   },
 ];
 export const notificationsList = [

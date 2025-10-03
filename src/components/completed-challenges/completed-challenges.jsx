@@ -2,8 +2,8 @@ import React from "react";
 import styles from "./completed-challenges.module.scss";
 import { CustomButton } from "../custom-button/custom-button";
 import { planeIcon, plusIcon } from "@/constants/SVG";
-import chart from "@/assets/images/app/stats/chart.webp";
-import chart2 from "@/assets/images/app/stats/chart-2.webp";
+import Chart from "../chart/chat";
+import SimpleChart from "../simple-chart/simple-chart";
 
 const CompletedChallenges = () => {
   return (
@@ -34,7 +34,7 @@ const CompletedChallenges = () => {
           </div>
         </div>
         <div className={styles["compMain__chart"]}>
-          <img src={chart} alt="chart" />
+          <Chart />
         </div>
       </div>
       <div className={styles["compCol"]}>
@@ -44,7 +44,7 @@ const CompletedChallenges = () => {
             <h3>47</h3>
           </div>
           <div className={styles["compItem__chart"]}>
-            <img src={chart2} alt="chart" />
+            <SimpleChart />
           </div>
         </div>
         <div className={styles["compItem"]}>
@@ -53,7 +53,7 @@ const CompletedChallenges = () => {
             <h3>2,847</h3>
           </div>
           <div className={styles["compItem__chart"]}>
-            <img src={chart2} alt="chart" />
+            <SimpleChart />
           </div>
         </div>
       </div>

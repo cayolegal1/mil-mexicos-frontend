@@ -2,16 +2,18 @@ import React, { useRef } from "react";
 import styles from "../auth.module.scss";
 import captcha from "@/assets/images/auth/captcha.webp";
 import { editIcon } from "@/constants/SVG";
+import { useNavigate } from "react-router-dom";
 
 const Code = () => {
   const inputRefs = useRef([]);
-
+  const navigate = useNavigate();
   const handleChange = (e, index) => {
     const value = e.target.value;
     if (/^\d$/.test(value)) {
       if (index < inputRefs.current.length - 1) {
         inputRefs.current[index + 1].focus();
       }
+      navigate("/app/dashboard");
     } else {
       e.target.value = "";
     }
@@ -56,8 +58,7 @@ const Code = () => {
 
         <div className={styles["formCode__foot"]}>
           <p>
-            Didn't get your code?{" "}
-            <button type="button">Send a new code</button>
+            Didn't get your code? <button type="button">Send a new code</button>
           </p>
         </div>
       </div>

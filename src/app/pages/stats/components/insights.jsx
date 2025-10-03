@@ -8,6 +8,7 @@ import icon3 from "@/assets/images/app/stats/achieve-3.webp";
 import { topVisitsList, transportUsageList } from "@/constants/modul";
 import Leaderboard from "./leaderboard";
 import { lightIcon, padlockIcon, shieldCheck } from "@/constants/SVG";
+import Chart from "@/components/chart/chat";
 
 const Insights = () => {
   return (
@@ -19,7 +20,7 @@ const Insights = () => {
             <h3>2,456 km</h3>
           </div>
           <div className={styles["statsItem__chart"]}>
-            <img src={chart} alt="chart" />
+            <Chart />
           </div>
         </div>
         <div className={styles["content"]}>
