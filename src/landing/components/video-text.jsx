@@ -10,14 +10,14 @@ const VideoText = () => {
           Towns.
           <div className={styles["video-text"]}>
             <video
-              class={styles["bg-video"]}
+              className={styles["bg-video"]}
               src={video}
               autoPlay
               loop
               muted
               playsInline
             ></video>
-            <svg class="banner">
+            <svg className="banner">
               <mask id="mask">
                 <rect fill="white" width="100%" height="100%"></rect>
                 <text

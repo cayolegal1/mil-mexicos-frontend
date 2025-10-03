@@ -144,6 +144,9 @@
   border-radius: 5px;
   border: 2px solid #fff;
 }
+:global(.leaflet-control-attribution) {
+  visibility: hidden !important;
+}
 .map {
   position: absolute;
   width: 100%;
