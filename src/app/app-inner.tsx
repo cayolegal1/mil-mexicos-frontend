@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Navigate, Route, Routes } from "react-router-dom";
 import styles from "./app-inner.module.scss";
 import Sidebar from "../components/sidebar/sidebar";
@@ -22,6 +22,9 @@ import FilterPreferences from "@/components/filter-preferences/filter-preference
 import CardChallenge from "@/components/card-challenge/card-challenge";
 import Feed from "./pages/feed/feed";
 import ChallengeDetail from "./pages/challenge-detail/challenge-detail";
+import ProtectedRoute from "../components/ProtectedRoute";
+import { useUnreadCount } from "../hooks/useNotifications";
+import { useAuth } from "../contexts/AuthContext";
 import type { AppInnerProps, ModalType } from "@/types";
 
 const AppInner: React.FC<AppInnerProps> = () => {
@@ -32,8 +35,11 @@ const AppInner: React.FC<AppInnerProps> = () => {
   const [modal, setModal] = useState<ModalType>(null);
 
   const location = useLocation();
+  const navigate = useNavigate();
   const isFeedPage = location.pathname.includes("/feed");
   const isHomePage = location.pathname.includes("/dashboard");
+  const { user } = useAuth();
+  const { unreadCount } = useUnreadCount();
 
   const getPageTitle = () => {
     const path = location.pathname.split("/").pop() || "";
@@ -117,10 +123,14 @@ const AppInner: React.FC<AppInnerProps> = () => {
         <div className={styles["head__buttons"]}>
           <div className={styles["headInfo"]}>
             {graphIcon}
-            <p>54</p>
+            <p>{user?.totalXp || 0}</p>
             <span></span>
           </div>
-          <button type="button" className={styles["headPro"]}>
+          <button
+            type="button"
+            className={styles["headPro"]}
+            onClick={() => navigate("/app/settings")}
+          >
             <span>{logoIcon} Become Pro</span>
           </button>
           <div className={styles["head__actions"]}>
@@ -130,7 +140,7 @@ const AppInner: React.FC<AppInnerProps> = () => {
               data-trigger="notifications"
               onClick={() => setShowNotifications((prev) => !prev)}
             >
-              {notifIcon} <span>9+</span>
+              {notifIcon} {unreadCount > 0 && <span>{unreadCount}+</span>}
             </button>
           </div>
         </div>
@@ -153,17 +163,90 @@ const AppInner: React.FC<AppInnerProps> = () => {
         )}
       >
         <Routes>
-          <Route path="dashboard" element={<Dashboard setModal={setModal} />} />
-          <Route path="feed" element={<Feed />} />
-          <Route path="challenge-detail" element={<ChallengeDetail />} />
-          <Route path="explore-challenges" element={<ExploreChallenges />} />
-          <Route path="challenges" element={<Challenges />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="user-profile" element={<UserProfile />} />
-          <Route path="stats" element={<Stats />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="discover" element={<Discover />} />
-          <Route path="*" element={<Navigate to="" replace={true} />} />
+          <Route
+            path="dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard setModal={setModal} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="feed"
+            element={
+              <ProtectedRoute>
+                <Feed />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="challenge-detail/:id"
+            element={
+              <ProtectedRoute>
+                <ChallengeDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="explore-challenges"
+            element={
+              <ProtectedRoute>
+                <ExploreChallenges />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="challenges"
+            element={
+              <ProtectedRoute>
+                <Challenges />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="user-profile"
+            element={
+              <ProtectedRoute>
+                <UserProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="stats"
+            element={
+              <ProtectedRoute>
+                <Stats />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="settings"
+            element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="discover"
+            element={
+              <ProtectedRoute>
+                <Discover />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="*"
+            element={<Navigate to="dashboard" replace={true} />}
+          />
         </Routes>
       </div>
       <AnimatePresence>
@@ -173,7 +256,7 @@ const AppInner: React.FC<AppInnerProps> = () => {
           </Modal>
         )}
         {modal === "card-challenge" && (
-          <Modal setModal={setModal}>
+          <Modal setModal={setModal} size={"big"}>
             <CardChallenge setModal={setModal} />
           </Modal>
         )}

@@ -7,8 +7,17 @@ import { challengeDateList } from "@/constants/modul";
 import { arrowRight } from "@/constants/SVG";
 import bg from "@/assets/images/app/blur.webp";
 import List from "./components/list";
+import { useChallenges } from "../../../hooks/useChallenges";
+import { useNavigate } from "react-router-dom";
 
 const Challenges = () => {
+  const { challenges, loading } = useChallenges();
+  const navigate = useNavigate();
+
+  const handleExploreChallenges = () => {
+    navigate("/app/explore-challenges");
+  };
+
   return (
     <div className={styles["challenges"]}>
       <div className={styles["challenges__date"]}>
@@ -16,6 +25,7 @@ const Challenges = () => {
           list={challengeDateList}
           selected={challengeDateList[0]}
           styleType="rounded"
+          onChange={() => {}}
         />
       </div>
       <div className={styles["challengesTop"]}>
@@ -31,11 +41,11 @@ const Challenges = () => {
           styleType="uniq"
           icon={arrowRight}
           iconPos={"right"}
-          onClick={() => {}}
+          onClick={handleExploreChallenges}
         />
       </div>
       <CompletedChallenges />
-      <List />
+      <List challenges={challenges} loading={loading} />
     </div>
   );
 };

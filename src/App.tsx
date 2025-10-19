@@ -6,6 +6,7 @@ import Landing from "./landing/landing";
 import Admin from "./admin/admin";
 import AppInner from "./app/app-inner";
 import Checkin from "./checkin/checkin";
+import { AuthProvider } from "./contexts/AuthContext";
 
 const App: React.FC = () => {
   const location = useLocation();
@@ -14,13 +15,15 @@ const App: React.FC = () => {
   }, [location]);
 
   return (
-    <Routes>
-      <Route path="" element={<Landing />} />
-      <Route path="/auth/*" element={<Auth />} />
-      <Route path="/app/*" element={<AppInner />} />
-      <Route path="/admin/*" element={<Admin />} />
-      <Route path="/checkin" element={<Checkin />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="" element={<Landing />} />
+        <Route path="/auth/*" element={<Auth />} />
+        <Route path="/app/*" element={<AppInner />} />
+        <Route path="/admin/*" element={<Admin />} />
+        <Route path="/checkin" element={<Checkin />} />
+      </Routes>
+    </AuthProvider>
   );
 };
 

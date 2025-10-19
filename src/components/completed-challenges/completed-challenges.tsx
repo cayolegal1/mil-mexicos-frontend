@@ -4,8 +4,21 @@ import { CustomButton } from "../custom-button/custom-button";
 import { planeIcon, plusIcon } from "@/constants/SVG";
 import Chart from "../chart/chat";
 import SimpleChart from "../simple-chart/simple-chart";
+import { useAuth } from "../../contexts/AuthContext";
+import { useCheckins } from "../../hooks/useCheckins";
 
 const CompletedChallenges = () => {
+  const { user } = useAuth();
+  const { checkins } = useCheckins();
+
+  const completedChallenges = checkins.length;
+  const thisMonth = new Date().getMonth();
+  const thisYear = new Date().getFullYear();
+  const thisMonthCheckins = checkins.filter(checkin => {
+    const checkinDate = new Date(checkin.createdAt);
+    return checkinDate.getMonth() === thisMonth && checkinDate.getFullYear() === thisYear;
+  }).length;
+
   return (
     <div className={styles["comp"]}>
       <div className={styles["compMain"]}>
@@ -13,7 +26,7 @@ const CompletedChallenges = () => {
           <div className={styles["compMain__title"]}>
             <h6>Completed Challenges</h6>
             <h3>
-              1<span>+1 this month</span>
+              {completedChallenges}<span>+{thisMonthCheckins} this month</span>
             </h3>
           </div>
           <div className={styles["compMain__buttons"]}>
@@ -41,7 +54,7 @@ const CompletedChallenges = () => {
         <div className={styles["compItem"]}>
           <div className={styles["compItem__title"]}>
             <h6>Places Visited</h6>
-            <h3>47</h3>
+            <h3>{completedChallenges}</h3>
           </div>
           <div className={styles["compItem__chart"]}>
             <SimpleChart />
@@ -50,7 +63,7 @@ const CompletedChallenges = () => {
         <div className={styles["compItem"]}>
           <div className={styles["compItem__title"]}>
             <h6>Total XP</h6>
-            <h3>2,847</h3>
+            <h3>{user?.totalXp || 0}</h3>
           </div>
           <div className={styles["compItem__chart"]}>
             <SimpleChart />

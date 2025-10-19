@@ -1,23 +1,61 @@
 import React from "react";
 import styles from "../challenge-detail.module.scss";
 import { CustomButton } from "@/components/custom-button/custom-button";
-import { relatedChallengesList } from "@/constants/modul";
 import Slider from "react-slick";
-import { useNavigate } from "react-router-dom";
-const RelatedItem = ({ itemData }) => {
+import { useNavigate, useParams } from "react-router-dom";
+import { useChallenges } from "../../../../hooks/useChallenges";
+import { Challenge } from "../../../../types";
+interface RelatedItemProps {
+  challenge: Challenge;
+}
+
+const RelatedItem: React.FC<RelatedItemProps> = ({ challenge }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(`/app/challenge-detail/${challenge.id}`);
+  };
+
   return (
-    <div className={styles["relatedItem"]}>
+    <div
+      className={styles["relatedItem"]}
+      onClick={handleClick}
+      style={{ cursor: "pointer" }}
+    >
       <div className={styles["relatedItem__image"]}>
-        <img src={itemData.image} alt="image" />
+        {challenge.image ? (
+          <img src={challenge.image} alt={challenge.title} />
+        ) : (
+          <div
+            style={{
+              width: "100%",
+              height: "150px",
+              backgroundColor: "#f0f0f0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#666",
+            }}
+          >
+            No Image
+          </div>
+        )}
       </div>
       <div className={styles["relatedItem__content"]}>
-        <h6>{itemData.title}</h6>
+        <h6>{challenge.title}</h6>
       </div>
     </div>
   );
 };
 const RelatedChallenges = () => {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const { challenges } = useChallenges();
+
+  // Get related challenges (exclude current challenge)
+  const relatedChallenges = challenges
+    .filter((challenge) => challenge.id !== parseInt(id || "0"))
+    .slice(0, 6); // Show max 6 related challenges
 
   const settings = {
     dots: false,
@@ -43,6 +81,11 @@ const RelatedChallenges = () => {
       },
     ],
   };
+
+  if (relatedChallenges.length === 0) {
+    return null; // Don't show related challenges if none available
+  }
+
   return (
     <div className={styles["related"]}>
       <div className={styles["related__title"]}>
@@ -50,8 +93,8 @@ const RelatedChallenges = () => {
       </div>
       <div className={styles["related__wrapper"]}>
         <Slider {...settings} className={styles["related__slider"]}>
-          {relatedChallengesList.map((item, index) => {
-            return <RelatedItem itemData={item} key={index} />;
+          {relatedChallenges.map((challenge) => {
+            return <RelatedItem challenge={challenge} key={challenge.id} />;
           })}
         </Slider>
       </div>

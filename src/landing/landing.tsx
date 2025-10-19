@@ -11,7 +11,7 @@ import Join from "./components/join";
 const Landing = () => {
   return (
     <>
-      <Header />
+      <Header logged={false} />
       <main className="main">
         <Hero />
         <Work />

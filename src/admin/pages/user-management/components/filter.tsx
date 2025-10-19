@@ -17,11 +17,21 @@ const Filter = () => {
       </div>
       <div className={styles["filter__col"]}>
         <h6>Plan Type</h6>
-        <CustomSelect list={plansList} selected={plansList[0]} />
+        <CustomSelect
+          list={plansList}
+          selected={plansList[0]}
+          styleType="rounded"
+          onChange={() => {}}
+        />
       </div>
       <div className={styles["filter__col"]}>
         <h6>Status</h6>
-        <CustomSelect list={statusList} selected={statusList[0]} />
+        <CustomSelect
+          list={statusList}
+          selected={statusList[0]}
+          styleType="rounded"
+          onChange={() => {}}
+        />
       </div>
       <div className={styles["filter__col"]}>
         <CustomButton

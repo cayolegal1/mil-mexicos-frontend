@@ -45,7 +45,9 @@ const Code = () => {
               type="text"
               maxLength={1}
               placeholder="•"
-              ref={(el) => (inputRefs.current[i] = el)}
+              ref={(el) => {
+                if (el) inputRefs.current[i] = el;
+              }}
               onChange={(e) => handleChange(e, i)}
               onKeyDown={(e) => handleKeyDown(e, i)}
             />

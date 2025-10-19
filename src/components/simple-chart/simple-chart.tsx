@@ -129,7 +129,11 @@ export default function SimpleChart(): React.ReactElement {
 
   return (
     <div className={styles["chart"]}>
-      <Line ref={chartRef} options={options} data={generateDataset(data)} />
+      <Line
+        ref={chartRef as any}
+        options={options as any}
+        data={generateDataset(data) as any}
+      />
     </div>
   );
 }

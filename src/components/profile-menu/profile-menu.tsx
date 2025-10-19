@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import styles from "./profile-menu.module.scss";
 import avatar from "@/assets/images/app/avatars/1.webp";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   colorWheel,
   helpIcon,
@@ -9,6 +9,7 @@ import {
   settingsIcon,
 } from "@/constants/SVG";
 import classNames from "classnames";
+import { useAuth } from "../../contexts/AuthContext";
 import type { ProfileMenuProps } from "@/types";
 
 interface ProfileMenuComponentProps extends ProfileMenuProps {
@@ -21,9 +22,20 @@ const ProfileMenu: React.FC<ProfileMenuComponentProps> = ({
   sm,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const handleClick = () => {
     setShowProfileMenu(false);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/auth/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   useEffect(() => {
@@ -44,11 +56,11 @@ const ProfileMenu: React.FC<ProfileMenuComponentProps> = ({
     >
       <div className={styles["profile__user"]}>
         <div className={styles["profile__avatar"]}>
-          <img src={avatar} alt="avatar" />
+          <img src={user?.avatar || avatar} alt="avatar" />
         </div>
         <div className={styles["profile__name"]}>
-          <h6>Sophia Williams</h6>
-          <p>Traveller</p>
+          <h6>{user?.name || "User"}</h6>
+          <p>Level {user?.level || 1} • {user?.totalXp || 0} XP</p>
         </div>
       </div>
       <div className={styles["profile__group"]}>
@@ -66,10 +78,10 @@ const ProfileMenu: React.FC<ProfileMenuComponentProps> = ({
           {helpIcon}
           <b>Help</b>
         </NavLink>
-        <NavLink to="/" onClick={handleClick}>
+        <button type="button" onClick={handleLogout}>
           {logoutIcon}
           <b>Log out</b>
-        </NavLink>
+        </button>
       </div>
     </div>
   );

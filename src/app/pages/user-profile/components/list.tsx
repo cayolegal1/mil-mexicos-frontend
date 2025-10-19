@@ -30,6 +30,7 @@ const List = () => {
               list={statusList}
               selected={statusList[0]}
               styleType="rounded"
+              onChange={() => {}}
             />
           </div>
           <div className={styles["listHead__select"]}>
@@ -37,6 +38,7 @@ const List = () => {
               list={typeList}
               selected={typeList[0]}
               styleType="rounded"
+              onChange={() => {}}
             />
           </div>
           <div className={styles["listHead__select"]}>
@@ -44,6 +46,7 @@ const List = () => {
               list={stateList}
               selected={stateList[0]}
               styleType="rounded"
+              onChange={() => {}}
             />
           </div>
           <div className={styles["listHead__select"]}>
@@ -51,6 +54,7 @@ const List = () => {
               list={sortList}
               selected={sortList[0]}
               styleType="rounded"
+              onChange={() => {}}
             />
           </div>
         </div>

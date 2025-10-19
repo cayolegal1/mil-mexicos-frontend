@@ -5,9 +5,15 @@ import { dribbble, linkedin, locationNew, twitter } from "@/constants/SVG";
 import Overview from "./components/overview";
 import Achievements from "./components/achievements";
 import About from "./components/about";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("overview");
+  const { user } = useAuth();
+
+  if (!user) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className={styles["profile"]}>
@@ -39,7 +45,7 @@ const Profile = () => {
         <div className={styles["profileTab__side"]}>
           <div className={styles["profileTab__location"]}>
             {locationNew}
-            Jakarta, Indonesia
+            {user.location || "No location set"}
           </div>
           <div className={styles["profileTab__social"]}>
             <a href="#">{linkedin}</a>

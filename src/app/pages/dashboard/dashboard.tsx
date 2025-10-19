@@ -8,7 +8,6 @@ import {
   mapPlus,
 } from "@/constants/SVG";
 import styles from "./dashboard.module.scss";
-import { dashItemsList } from "@/constants/modul";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useEffect, useState } from "react";
@@ -16,6 +15,13 @@ import "leaflet/dist/leaflet.css"; // Import Leaflet CSS
 import mode1 from "@/assets/images/app/map/mode-1.webp";
 import mode2 from "@/assets/images/app/map/mode-2.webp";
 import mode3 from "@/assets/images/app/map/mode-3.webp";
+import { useAuth } from "../../../contexts/AuthContext";
+import { useChallenges } from "../../../hooks/useChallenges";
+import { useCheckins } from "../../../hooks/useCheckins";
+import { useMyBadges } from "../../../hooks/useBadges";
+import ChallengeDetailModal from "../../../components/challenge-detail-modal/challenge-detail-modal";
+import { Challenge } from "../../../types";
+import { useNavigate } from "react-router-dom";
 const MapUpdater = ({ zoom, center }) => {
   const map = useMap();
 
@@ -27,8 +33,17 @@ const MapUpdater = ({ zoom, center }) => {
 };
 const Dashboard = ({ setModal }) => {
   const [zoom, setZoom] = useState(12);
-  const [center] = useState([3.5952, 98.6722]); // Medan, Indonesia (as [lat, lng])
+  const [center] = useState<[number, number]>([19.4326, -99.1332]); // Mexico City coordinates
   const [isGrayscale, setIsGrayscale] = useState(true);
+  const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(
+    null
+  );
+
+  const { user } = useAuth();
+  const { challenges } = useChallenges();
+  const { checkins } = useCheckins();
+  const { badges } = useMyBadges();
+  const navigate = useNavigate();
   // Zoom in function
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + 1, 20)); // Max zoom 20
@@ -43,6 +58,30 @@ const Dashboard = ({ setModal }) => {
   const handleRecenter = () => {
     setZoom(12);
     // The MapUpdater will handle the panTo via useEffect
+  };
+
+  // Handle challenge click
+  const handleChallengeClick = (challenge: Challenge) => {
+    setSelectedChallenge(challenge);
+  };
+
+  // Handle modal close
+  const handleCloseModal = () => {
+    setSelectedChallenge(null);
+  };
+
+  // Handle start challenge
+  const handleStartChallenge = () => {
+    if (selectedChallenge) {
+      navigate(`/app/checkin?challengeId=${selectedChallenge.id}`);
+    }
+  };
+
+  // Handle view detail
+  const handleViewDetail = () => {
+    if (selectedChallenge) {
+      navigate(`/app/challenge-detail/${selectedChallenge.id}`);
+    }
   };
 
   return (
@@ -70,20 +109,55 @@ const Dashboard = ({ setModal }) => {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
             />
             <MapUpdater zoom={zoom} center={center} />
-            {dashItemsList.map((item, index) => (
-              <Marker
-                key={index}
-                position={[item.lat, item.lng]}
-                icon={
-                  new L.Icon({
-                    iconUrl: item.image,
-                    iconSize: [40, 40],
-                    iconAnchor: [20, 40],
-                    popupAnchor: [0, -40],
-                  })
-                }
-              />
-            ))}
+            {challenges.map((challenge) => {
+              if (challenge.location && challenge.isGeolocated) {
+                return (
+                  <Marker
+                    key={challenge.id}
+                    position={[
+                      challenge.location.latitude,
+                      challenge.location.longitude,
+                    ]}
+                    icon={
+                      new L.Icon({
+                        iconUrl:
+                          challenge.image || "/default-challenge-icon.png",
+                        iconSize: [40, 40],
+                        iconAnchor: [20, 40],
+                        popupAnchor: [0, -40],
+                      })
+                    }
+                    eventHandlers={{
+                      click: () => handleChallengeClick(challenge),
+                    }}
+                  >
+                    <Popup>
+                      <div>
+                        <h3>{challenge.title}</h3>
+                        <p>{challenge.description}</p>
+                        <p>XP Reward: {challenge.xpReward}</p>
+                        <p>Location: {challenge.location.name}</p>
+                        <button
+                          onClick={() => handleChallengeClick(challenge)}
+                          style={{
+                            background: "#007bff",
+                            color: "white",
+                            border: "none",
+                            padding: "8px 16px",
+                            borderRadius: "4px",
+                            cursor: "pointer",
+                            marginTop: "8px",
+                          }}
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </Popup>
+                  </Marker>
+                );
+              }
+              return null;
+            })}
           </MapContainer>
         </div>
         <div className={styles["content"]}>
@@ -102,7 +176,7 @@ const Dashboard = ({ setModal }) => {
               </button>
               <div className={styles["content__tag"]}>
                 <span></span>
-                24 Challenge Available
+                {challenges.length} Challenge Available
               </div>
               <button type="button" className={styles["content__close"]}>
                 {chevronBottom}
@@ -160,6 +234,15 @@ const Dashboard = ({ setModal }) => {
           ))}
         </div> */}
       </div>
+
+      {selectedChallenge && (
+        <ChallengeDetailModal
+          challenge={selectedChallenge}
+          onClose={handleCloseModal}
+          onStartChallenge={handleStartChallenge}
+          onViewDetail={handleViewDetail}
+        />
+      )}
     </>
   );
 };

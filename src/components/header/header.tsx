@@ -49,7 +49,7 @@ export default function Header({ logged }) {
       const scrollPosition = window.scrollY + 100;
 
       sections.forEach((section) => {
-        const sectionTop = section.offsetTop;
+        const sectionTop = (section as HTMLElement).offsetTop;
         const sectionId = section.getAttribute("id");
 
         if (scrollPosition >= sectionTop) {
@@ -100,7 +100,7 @@ export default function Header({ logged }) {
                   onClick={() => navigate("/")}
                 >
                   <h6>GolfPro92</h6>
-                  <div div className={styles["avatar"]}></div>
+                  <div className={styles["avatar"]}></div>
                 </div>
               ) : (
                 <div className={styles["nav__inner-buttons"]}>

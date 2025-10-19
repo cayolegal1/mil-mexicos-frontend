@@ -3,8 +3,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import styles from "./custom-select.module.scss";
 import classNames from "classnames";
 import { chevronBottom } from "@/constants/SVG";
+import { CustomSelectProps } from "../../types";
 
-const CustomSelect = ({ selected = null, list, compareKey = "value", styleType, onChange }) => {
+const CustomSelect: React.FC<CustomSelectProps> = ({
+  selected = null,
+  list,
+  compareKey = "value",
+  styleType,
+  onChange,
+}) => {
   const wrapper = useRef(null);
   const [active, setActive] = useState(false);
   const [currentList, setCurrentList] = useState(list);
@@ -36,7 +43,8 @@ const CustomSelect = ({ selected = null, list, compareKey = "value", styleType, 
 
   useEffect(() => {
     const windowClick = ({ target }) => {
-      if (wrapper.current && !wrapper.current.contains(target)) setActive(false);
+      if (wrapper.current && !wrapper.current.contains(target))
+        setActive(false);
     };
 
     if (active) window.addEventListener("click", windowClick);

@@ -17,14 +17,26 @@ import FadeIn from "@/constants/FadeIn";
 import { AnimatePresence } from "framer-motion";
 import { Modal } from "@/components/modal/modal";
 import Share from "@/components/share/share";
+import { useCheckins } from "../hooks/useCheckins";
+import { useAuth } from "../contexts/AuthContext";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { apiService } from "../services/api";
 
 const Checkin = () => {
   const [openItems, setOpenItems] = useState({ 1: true });
   const [selectedTransport, setSelectedTransport] = useState(null);
   const [showTop, setShowTop] = useState(true);
   const [uploadedFile, setUploadedFile] = useState(null);
+  const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const isReadyToSubmit = uploadedFile && selectedTransport;
   const [modal, setModal] = useState(null);
+  
+  const { createCheckin } = useCheckins();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const challengeId = searchParams.get('challengeId');
 
   const toggleItem = (i) =>
     setOpenItems((prev) => ({ ...prev, [i]: !prev[i] }));
@@ -43,6 +55,56 @@ const Checkin = () => {
       [current]: false,
       [current + 1]: true,
     }));
+  };
+
+  const handleSubmitCheckin = async () => {
+    if (!challengeId || !user) {
+      console.error('Missing challenge ID or user');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      let imageUrl = null;
+      
+      // Upload file if provided
+      if (uploadedFile) {
+        const uploadResponse = await apiService.uploadFile(uploadedFile);
+        imageUrl = uploadResponse.url;
+      }
+
+      // Get user's current location
+      let latitude = 0;
+      let longitude = 0;
+      
+      if (navigator.geolocation) {
+        try {
+          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject);
+          });
+          latitude = position.coords.latitude;
+          longitude = position.coords.longitude;
+        } catch (error) {
+          console.warn('Could not get location:', error);
+        }
+      }
+
+      await createCheckin({
+        challengeId: parseInt(challengeId),
+        latitude,
+        longitude,
+        notes: notes || `Check-in via ${selectedTransport}`,
+        image: imageUrl,
+        transportMode: selectedTransport,
+      });
+      
+      // Navigate back to challenges or dashboard
+      navigate('/app/challenges');
+    } catch (error) {
+      console.error('Check-in failed:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   return (
     <>
@@ -269,10 +331,12 @@ const Checkin = () => {
                     <h6>Share Your Experience (Optional)</h6>
                     <div className={styles["shareMessage__text"]}>
                       <textarea
-                        name=""
-                        id=""
+                        name="notes"
+                        id="notes"
                         placeholder="Tell us about your experience at Cenote Calavera... Was the water clear? How was the cliff jumping? Any tips  for future visitors?"
                         rows={5}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
                       ></textarea>
                     </div>
                   </div>
@@ -311,12 +375,12 @@ const Checkin = () => {
                     </ul>
                     <div className={styles["shareSubmit__foot"]}>
                       <CustomButton
-                        title="Submit Check-in"
+                        title={isSubmitting ? "Submitting..." : "Submit Check-in"}
                         styleType="uniqDark"
-                        disabled={!isReadyToSubmit}
+                        disabled={!isReadyToSubmit || isSubmitting}
                         icon={checkIcon}
                         iconPos={"left"}
-                        onClick={() => {}}
+                        onClick={handleSubmitCheckin}
                       />
                     </div>
                   </div>

@@ -2,10 +2,20 @@ import React from "react";
 import styles from "../profile.module.scss";
 import bg from "@/assets/images/app/profile/overview.webp";
 import avatar from "@/assets/images/app/avatars/1.webp";
-import {  checkThin, chevronRight, starIcon } from "@/constants/SVG";
+import { checkThin, chevronRight, starIcon } from "@/constants/SVG";
 import FadeIn from "@/constants/FadeIn";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Overview = () => {
+  const { user } = useAuth();
+
+  if (!user) {
+    return <div>Loading...</div>;
+  }
+
+  const isPro = user.subscriptionTier !== "free";
+  const profileCompletion = calculateProfileCompletion(user);
+
   return (
     <FadeIn>
       <div className={styles["overview"]}>
@@ -16,36 +26,53 @@ const Overview = () => {
           <div className={styles["overviewContent"]}>
             <div className={styles["overviewContent__title"]}>
               <h3>
-                54 <span>xp</span>
+                {user.totalXp} <span>xp</span>
               </h3>
               <p className="big">
-                Go <span>PRO</span> to unlock your ranking and get detailed
-                insights to improve your profile
+                {isPro ? (
+                  <>
+                    You're a{" "}
+                    <span>
+                      {user.subscriptionTier === "tier1" ? "PRO" : "PREMIUM"}
+                    </span>{" "}
+                    member with access to detailed insights and rankings
+                  </>
+                ) : (
+                  <>
+                    Go <span>PRO</span> to unlock your ranking and get detailed
+                    insights to improve your profile
+                  </>
+                )}
               </p>
             </div>
             <div className={styles["overviewContent__foot"]}>
               <div className={styles["overviewContent__row"]}>
                 <div className={styles["overviewContent__col"]}>
-                  <h4>2,456 km</h4>
+                  <h4>{user.totalDistance?.toFixed(0) || 0} km</h4>
                   <p>Distance</p>
                 </div>
                 <div className={styles["overviewContent__col"]}>
-                  <h4>7</h4>
+                  <h4>{user.totalChallenges || 0}</h4>
                   <p>Challenges</p>
                 </div>
                 <div className={styles["overviewContent__col"]}>
-                  <h4> {starIcon} 23</h4>
+                  <h4>
+                    {" "}
+                    {starIcon} {user.totalCheckins || 0}
+                  </h4>
                   <p>Place Visited</p>
                 </div>
               </div>
-              <button type="button">
-                <span>Become a Pro member</span>
-              </button>
+              {!isPro && (
+                <button type="button">
+                  <span>Become a Pro member</span>
+                </button>
+              )}
             </div>
           </div>
           <div className={styles["overviewAvatar__wrapper"]}>
             <div className={styles["overviewAvatar"]}>
-              <img src={avatar} alt="avatar" />
+              <img src={user.avatar || avatar} alt="avatar" />
             </div>
           </div>
         </div>
@@ -60,7 +87,7 @@ const Overview = () => {
             </div>
             <div className={styles["infoItem__main"]}>
               <span>{checkThin}</span>
-              <h4>#15</h4>
+              <h4>{isPro ? `#${user.level || 1}` : "Pro Required"}</h4>
             </div>
           </div>
           <div className={styles["infoItem"]}>
@@ -71,21 +98,36 @@ const Overview = () => {
             </div>
             <div className={styles["infoItem__main"]}>
               <span>{checkThin}</span>
-              <h4>100%</h4>
+              <h4>{profileCompletion}%</h4>
             </div>
           </div>
         </div>
-        <div className={styles["infoPro"]}>
-          <h5>
-            Go <span>Pro</span> to unlock 4 more foundational scores
-          </h5>
-          <button type="button">
-            <span>Become a Pro member</span>
-          </button>
-        </div>
+        {!isPro && (
+          <div className={styles["infoPro"]}>
+            <h5>
+              Go <span>Pro</span> to unlock 4 more foundational scores
+            </h5>
+            <button type="button">
+              <span>Become a Pro member</span>
+            </button>
+          </div>
+        )}
       </div>
     </FadeIn>
   );
+};
+
+// Helper function to calculate profile completion percentage
+const calculateProfileCompletion = (user: any): number => {
+  let completion = 0;
+  const fields = [user.name, user.bio, user.avatar, user.location];
+
+  const completedFields = fields.filter(
+    (field) => field && field.trim() !== ""
+  ).length;
+  completion = Math.round((completedFields / fields.length) * 100);
+
+  return completion;
 };
 
 export default Overview;

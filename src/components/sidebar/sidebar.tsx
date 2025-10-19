@@ -17,6 +17,7 @@ import {
 import { Link, NavLink } from "react-router-dom";
 import classNames from "classnames";
 import type { SidebarProps } from "@/types";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Sidebar: React.FC<SidebarProps> = ({
   menu,
@@ -27,6 +28,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   sm,
   isFeedPage,
 }) => {
+  const { user } = useAuth();
+
   const close = (e) => {
     if (e.target === e.currentTarget) setMenu(false);
   };
@@ -62,15 +65,21 @@ const Sidebar: React.FC<SidebarProps> = ({
             showProfileMenu && styles["active"]
           )}
           data-trigger="profile-menu"
-          onClick={() => setShowProfileMenu((prev) => !prev)}
+          onClick={() => setShowProfileMenu(!showProfileMenu)}
         >
           <div className={styles["profile__button"]}>
             <div className={styles["profile__avatar"]}>
-              <img src={avatar} alt="avatar" />
+              <img src={user?.avatar || avatar} alt="avatar" />
             </div>
             <div className={styles["profile__name"]}>
-              <h6>Sophia Williams</h6>
-              <p>Traveller</p>
+              <h6>{user?.name || "Loading..."}</h6>
+              <p>
+                {user?.subscriptionTier === "free"
+                  ? "Free User"
+                  : user?.subscriptionTier === "tier1"
+                  ? "Pro User"
+                  : "Premium User"}
+              </p>
             </div>
             <span>{chevronRight}</span>
           </div>

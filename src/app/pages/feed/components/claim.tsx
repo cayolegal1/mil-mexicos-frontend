@@ -2,8 +2,16 @@ import React from "react";
 import styles from "../feed.module.scss";
 import { CustomButton } from "@/components/custom-button/custom-button";
 import image from "@/assets/images/app/claim.webp";
+import { useNavigate } from "react-router-dom";
 
 const Claim = () => {
+  const navigate = useNavigate();
+
+  const handleJoinChallenge = () => {
+    // Navigate to challenges page
+    navigate("/app/challenges");
+  };
+
   return (
     <div className={styles["claim"]}>
       <div className={styles["claim__image"]}>
@@ -22,9 +30,9 @@ const Claim = () => {
       </div>
       <div className={styles["claim__foot"]}>
         <CustomButton
-          title="Join the Chalenge"
+          title="Join the Challenge"
           styleType="uniqDark"
-          onClick={() => {}}
+          onClick={handleJoinChallenge}
         />
       </div>
     </div>
