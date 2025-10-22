@@ -212,7 +212,7 @@ const AppInner: React.FC<AppInnerProps> = () => {
             }
           />
           <Route
-            path="user-profile"
+            path="user-profile/:id"
             element={
               <ProtectedRoute>
                 <UserProfile />

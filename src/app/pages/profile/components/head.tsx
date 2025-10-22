@@ -4,9 +4,11 @@ import { chevronRight, menuIcon, starIcon, uploadIcon } from "@/constants/SVG";
 import avatar from "@/assets/images/app/avatars/1.webp";
 import heart from "@/assets/images/app/profile/heart.svg";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFollowStats } from "@/hooks/useSocial";
 
 const Head = () => {
   const { user } = useAuth();
+  const { stats } = useFollowStats(user?.id || 0);
 
   if (!user) {
     return <div>Loading...</div>;
@@ -31,11 +33,11 @@ const Head = () => {
             </div>
             <div className={styles["user__info"]}>
               <p>
-                <b>{user.following || 0} </b>
+                <b>{stats.followingCount} </b>
                 following
               </p>
               <p>
-                <b>{user.followers || 0} </b>
+                <b>{stats.followersCount} </b>
                 followers
               </p>
             </div>

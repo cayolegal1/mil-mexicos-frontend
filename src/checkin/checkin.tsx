@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./checkin.module.scss";
 import {
   checkIcon,
@@ -17,26 +17,53 @@ import FadeIn from "@/constants/FadeIn";
 import { AnimatePresence } from "framer-motion";
 import { Modal } from "@/components/modal/modal";
 import Share from "@/components/share/share";
-import { useCheckins } from "../hooks/useCheckins";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { apiService } from "../services/api";
+import type { Challenge } from "../types";
 
 const Checkin = () => {
   const [openItems, setOpenItems] = useState({ 1: true });
   const [selectedTransport, setSelectedTransport] = useState(null);
   const [showTop, setShowTop] = useState(true);
-  const [uploadedFile, setUploadedFile] = useState(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [gpsVerified, setGpsVerified] = useState(false);
+  const [gpsVerifying, setGpsVerifying] = useState(false);
+  const [userLocation, setUserLocation] = useState<{latitude: number; longitude: number} | null>(null);
   const isReadyToSubmit = uploadedFile && selectedTransport;
-  const [modal, setModal] = useState(null);
+  const [modal, setModal] = useState<string | null>(null);
   
-  const { createCheckin } = useCheckins();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const challengeId = searchParams.get('challengeId');
+
+  // Fetch challenge data
+  useEffect(() => {
+    const fetchChallenge = async () => {
+      if (!challengeId) {
+        setError('No challenge ID provided');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await apiService.getChallengeById(parseInt(challengeId));
+        setChallenge(data);
+      } catch (err: any) {
+        setError(err.message || 'Failed to load challenge');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchChallenge();
+  }, [challengeId]);
 
   const toggleItem = (i) =>
     setOpenItems((prev) => ({ ...prev, [i]: !prev[i] }));
@@ -57,55 +84,177 @@ const Checkin = () => {
     }));
   };
 
+  const handleApproveWithGPS = async () => {
+    if (!challenge || !challengeId) {
+      alert('No se pudo cargar el challenge');
+      return;
+    }
+
+    setGpsVerifying(true);
+
+    try {
+      // Obtener ubicación del usuario
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0,
+        });
+      });
+
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      // Validar ubicación con el backend
+      const validation = await apiService.validateLocation({
+        challengeId: parseInt(challengeId),
+        latitude,
+        longitude,
+      });
+
+      if (validation.isValid) {
+        setGpsVerified(true);
+        setUserLocation({ latitude, longitude });
+        alert(
+          `✅ Ubicación verificada!\n\n` +
+          `Estás a ${validation.distance}m de ${validation.locationName || validation.challengeName}.\n` +
+          `(Radio permitido: ${validation.requiredRadius}m)`
+        );
+      } else {
+        alert(
+          `❌ Ubicación no válida\n\n` +
+          `Estás a ${validation.distance}m de ${validation.locationName || validation.challengeName}.\n` +
+          `Necesitas estar dentro de ${validation.requiredRadius}m para hacer check-in.\n\n` +
+          `Por favor, acércate más al lugar.`
+        );
+      }
+    } catch (error: any) {
+      console.error('GPS error:', error);
+      
+      if (error.code === 1) {
+        alert('❌ Permisos de ubicación denegados.\n\nNecesitas permitir el acceso a tu ubicación para verificar tu posición.');
+      } else if (error.code === 2) {
+        alert('❌ No se pudo obtener tu ubicación.\n\nIntenta de nuevo o verifica tu señal GPS.');
+      } else if (error.code === 3) {
+        alert('❌ La solicitud de ubicación tardó demasiado.\n\nIntenta de nuevo.');
+      } else {
+        alert(error.message || 'Error al verificar ubicación. Intenta de nuevo.');
+      }
+    } finally {
+      setGpsVerifying(false);
+    }
+  };
+
   const handleSubmitCheckin = async () => {
     if (!challengeId || !user) {
-      console.error('Missing challenge ID or user');
+      alert('Missing challenge ID or user');
       return;
     }
 
     setIsSubmitting(true);
     try {
       let imageUrl = null;
+      let isAutoApproved = false;
+      let approvalConfidence = 0;
       
-      // Upload file if provided
+      // Upload file with auto-approval if provided
       if (uploadedFile) {
-        const uploadResponse = await apiService.uploadFile(uploadedFile);
+        const uploadResponse = await apiService.uploadCheckinPhoto(uploadedFile);
         imageUrl = uploadResponse.url;
+        isAutoApproved = uploadResponse.isAutoApproved;
+        approvalConfidence = uploadResponse.confidence;
       }
 
-      // Get user's current location
-      let latitude = 0;
-      let longitude = 0;
+      // Use validated location if available, otherwise try to get it
+      let latitude: number | undefined = undefined;
+      let longitude: number | undefined = undefined;
       
-      if (navigator.geolocation) {
+      if (userLocation) {
+        // Use already validated location
+        latitude = userLocation.latitude;
+        longitude = userLocation.longitude;
+      } else if (navigator.geolocation) {
+        // Try to get location if not validated yet
         try {
           const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject);
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              enableHighAccuracy: true,
+              timeout: 10000,
+              maximumAge: 0,
+            });
           });
           latitude = position.coords.latitude;
           longitude = position.coords.longitude;
-        } catch (error) {
+        } catch (error: any) {
           console.warn('Could not get location:', error);
+          // Continue without location - it's optional
         }
       }
 
-      await createCheckin({
+      // Create checkin with auto-approval data
+      await apiService.createCheckinWithImage({
         challengeId: parseInt(challengeId),
         latitude,
         longitude,
-        notes: notes || `Check-in via ${selectedTransport}`,
-        image: imageUrl,
-        transportMode: selectedTransport,
+        notes: notes || undefined,
+        image: imageUrl || undefined,
+        transportMode: selectedTransport || undefined,
+        isAutoApproved,
+        approvalConfidence,
       });
       
-      // Navigate back to challenges or dashboard
-      navigate('/app/challenges');
-    } catch (error) {
+      // Show success message
+      if (isAutoApproved) {
+        alert(`✅ ¡Check-in completado! Has ganado ${challenge?.xpReward || 0} XP. (Auto-aprobado con ${approvalConfidence}% de confianza)`);
+      } else if (imageUrl) {
+        alert('📸 Check-in enviado! Tu foto está pendiente de aprobación.');
+      } else {
+        alert('✅ ¡Check-in completado!');
+      }
+      
+      // Navigate to feed or challenges
+      navigate('/app/feed');
+    } catch (error: any) {
       console.error('Check-in failed:', error);
+      alert(error.message || 'Error al crear el check-in. Intenta de nuevo.');
     } finally {
       setIsSubmitting(false);
     }
   };
+  // Handle loading and error states
+  if (loading) {
+    return (
+      <>
+        <Head />
+        <div className={styles["checkin"]}>
+          <div className={styles["checkin__title"]}>
+            <h4>Cargando...</h4>
+            <p>Obteniendo información del challenge...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (error || !challenge) {
+    return (
+      <>
+        <Head />
+        <div className={styles["checkin"]}>
+          <div className={styles["checkin__title"]}>
+            <h4>Error</h4>
+            <p>{error || 'No se pudo cargar el challenge.'}</p>
+            <CustomButton
+              title="Volver"
+              styleType="uniq"
+              onClick={() => navigate('/app/challenges')}
+            />
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <Head />
@@ -145,10 +294,9 @@ const Checkin = () => {
         </div>
         <div className={styles["checkin__col"]}>
           <div className={styles["checkin__title"]}>
-            <h4>Check in</h4>
+            <h4>Check-in: {challenge.title}</h4>
             <p>
-              Invite a new client or add an existing one. Then enter payment
-              details and project scope.
+              {challenge.description}
             </p>
           </div>
 
@@ -162,7 +310,7 @@ const Checkin = () => {
               onClick={() => toggleItem(1)}
             >
               <span></span>
-              <h5>Location verified at Cenote Calavera</h5>
+              <h5>Location verification at {challenge.location?.name || challenge.title}</h5>
               {chevronBottom}
             </div>
             {openItems[1] && (
@@ -176,14 +324,23 @@ const Checkin = () => {
                     <div className={styles["location__info"]}>
                       <div className={styles["location__info-row"]}>
                         <span>
-                          Location Verified • 48 km from you {infoIcon}
+                          {challenge.isGeolocated ? 'GPS Required' : 'Manual Check-in'} {infoIcon}
                         </span>
-                        <p>Nov 4, 2022</p>
                       </div>
-                      <h6>Cenote Calavera</h6>
-                      <p>Tulum, Quintana Roo, Mexico</p>
+                      <h6>{challenge.location?.name || challenge.title}</h6>
+                      <p>{challenge.location?.city || ''}{challenge.location?.state ? `, ${challenge.location.state}` : ''}, Mexico</p>
                     </div>
-                    <button type="button">Approve with GPS</button>
+                    <button 
+                      type="button"
+                      onClick={handleApproveWithGPS}
+                      disabled={gpsVerifying || gpsVerified}
+                      style={{
+                        opacity: gpsVerified ? 0.6 : 1,
+                        cursor: gpsVerifying ? 'wait' : gpsVerified ? 'default' : 'pointer'
+                      }}
+                    >
+                      {gpsVerifying ? 'Verificando...' : gpsVerified ? '✓ Verificado' : 'Approve with GPS'}
+                    </button>
                   </div>
                 </div>
                 <div className={styles["item__bottom"]}>
@@ -191,7 +348,13 @@ const Checkin = () => {
                     title="Next"
                     styleType="uniqDark"
                     onClick={() => goToNext(1)}
+                    disabled={challenge.isGeolocated && !gpsVerified}
                   />
+                  {challenge.isGeolocated && !gpsVerified && (
+                    <p style={{ color: '#ff6b6b', marginTop: '10px', fontSize: '14px' }}>
+                      ⚠️ Debes verificar tu ubicación con GPS antes de continuar
+                    </p>
+                  )}
                 </div>
               </FadeIn>
             )}
@@ -214,10 +377,9 @@ const Checkin = () => {
               <FadeIn className={styles["item__body"]}>
                 <div className={styles["upload"]}>
                   <div className={styles["upload__title"]}>
-                    <h6>Capture your moment at Cenote Calavera</h6>
+                    <h6>Capture your moment at {challenge.title}</h6>
                     <p>
-                      Show yourself at the cenote with distinctive features
-                      visible
+                      Sube una foto que demuestre tu visita. Las fotos tomadas con cámara se auto-aprueban automáticamente.
                     </p>
                   </div>
                   <div className={styles["uploadMain"]}>
@@ -333,7 +495,7 @@ const Checkin = () => {
                       <textarea
                         name="notes"
                         id="notes"
-                        placeholder="Tell us about your experience at Cenote Calavera... Was the water clear? How was the cliff jumping? Any tips  for future visitors?"
+                        placeholder={`Cuéntanos sobre tu experiencia en ${challenge.title}... ¿Qué te pareció? ¿Algún consejo para futuros visitantes?`}
                         rows={5}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
@@ -356,20 +518,20 @@ const Checkin = () => {
                       <h5>Ready to Submit?</h5>
                       <div className={styles["shareSubmit__xp"]}>
                         <span>⭐</span>
-                        +150 XP
+                        +{challenge.xpReward} XP
                       </div>
                     </div>
                     <ul>
-                      <li className={styles["active"]}>
-                        <span>✓</span>
-                        <p>Location verified at Cenote Calavera</p>
+                      <li className={challenge.isGeolocated ? styles["active"] : ""}>
+                        <span>{challenge.isGeolocated ? "✓" : "○"}</span>
+                        <p>{challenge.isGeolocated ? 'GPS location will be verified' : 'Manual check-in'}</p>
                       </li>
-                      <li>
-                        <span>○</span>
-                        <p>Photo uploaded showing you at the cenote</p>
+                      <li className={uploadedFile ? styles["active"] : ""}>
+                        <span>{uploadedFile ? "✓" : "○"}</span>
+                        <p>Photo uploaded</p>
                       </li>
-                      <li>
-                        <span>○</span>
+                      <li className={selectedTransport ? styles["active"] : ""}>
+                        <span>{selectedTransport ? "✓" : "○"}</span>
                         <p>Transportation method selected</p>
                       </li>
                     </ul>

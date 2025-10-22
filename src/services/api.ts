@@ -216,6 +216,79 @@ class ApiService {
     });
   }
 
+  async createCheckinWithImage(data: {
+    challengeId: number;
+    latitude?: number;
+    longitude?: number;
+    transportMode?: string;
+    notes?: string;
+    image?: string;
+    isAutoApproved?: boolean;
+    approvalConfidence?: number;
+  }): Promise<Checkin> {
+    return this.request<Checkin>("/checkins/with-image", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async validateLocation(data: {
+    challengeId: number;
+    latitude: number;
+    longitude: number;
+  }): Promise<{
+    isValid: boolean;
+    distance: number;
+    requiredRadius: number;
+    challengeName: string;
+    locationName?: string;
+  }> {
+    return this.request("/checkins/validate-location", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async uploadCheckinPhoto(file: File): Promise<{
+    url: string;
+    isAutoApproved: boolean;
+    confidence: number;
+  }> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(`${this.baseURL}/upload/checkin-image`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Failed to upload image");
+    }
+
+    return await response.json();
+  }
+
+  async uploadAvatar(file: File): Promise<{ url: string }> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(`${this.baseURL}/upload/avatar`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Failed to upload avatar");
+    }
+
+    return await response.json();
+  }
+
   async uploadFile(file: File): Promise<UploadResponse> {
     const formData = new FormData();
     formData.append("file", file);
@@ -541,6 +614,139 @@ class ApiService {
         method: "PATCH",
         body: JSON.stringify({ featured }),
       }
+    );
+  }
+
+  // Social - Follows endpoints
+  async followUser(userId: number): Promise<any> {
+    return this.request<any>(`/users/${userId}/follow`, {
+      method: "POST",
+    });
+  }
+
+  async unfollowUser(userId: number): Promise<ApiResponse> {
+    return this.request<ApiResponse>(`/users/${userId}/unfollow`, {
+      method: "DELETE",
+    });
+  }
+
+  async getFollowers(
+    userId: number,
+    page?: number,
+    limit?: number
+  ): Promise<PaginatedResponse<any>> {
+    const params = new URLSearchParams();
+    if (page) params.append("page", page.toString());
+    if (limit) params.append("limit", limit.toString());
+    const queryString = params.toString();
+    return this.request<PaginatedResponse<any>>(
+      `/users/${userId}/followers${queryString ? `?${queryString}` : ""}`
+    );
+  }
+
+  async getFollowing(
+    userId: number,
+    page?: number,
+    limit?: number
+  ): Promise<PaginatedResponse<any>> {
+    const params = new URLSearchParams();
+    if (page) params.append("page", page.toString());
+    if (limit) params.append("limit", limit.toString());
+    const queryString = params.toString();
+    return this.request<PaginatedResponse<any>>(
+      `/users/${userId}/following${queryString ? `?${queryString}` : ""}`
+    );
+  }
+
+  async isFollowing(userId: number): Promise<{ isFollowing: boolean }> {
+    return this.request<{ isFollowing: boolean }>(
+      `/users/${userId}/is-following`
+    );
+  }
+
+  async getFollowStats(
+    userId: number
+  ): Promise<{ followersCount: number; followingCount: number }> {
+    return this.request<{ followersCount: number; followingCount: number }>(
+      `/users/${userId}/follow-stats`
+    );
+  }
+
+  // Social - Comments endpoints
+  async createComment(checkinId: number, content: string): Promise<any> {
+    return this.request<any>(`/checkins/${checkinId}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    });
+  }
+
+  async getComments(
+    checkinId: number,
+    page?: number,
+    limit?: number
+  ): Promise<PaginatedResponse<any>> {
+    const params = new URLSearchParams();
+    if (page) params.append("page", page.toString());
+    if (limit) params.append("limit", limit.toString());
+    const queryString = params.toString();
+    return this.request<PaginatedResponse<any>>(
+      `/checkins/${checkinId}/comments${queryString ? `?${queryString}` : ""}`
+    );
+  }
+
+  async updateComment(commentId: number, content: string): Promise<any> {
+    return this.request<any>(`/comments/${commentId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ content }),
+    });
+  }
+
+  async deleteComment(commentId: number): Promise<ApiResponse> {
+    return this.request<ApiResponse>(`/comments/${commentId}`, {
+      method: "DELETE",
+    });
+  }
+
+  async getCommentById(commentId: number): Promise<any> {
+    return this.request<any>(`/comments/${commentId}`);
+  }
+
+  // Social - Likes endpoints
+  async likeCheckin(checkinId: number): Promise<any> {
+    return this.request<any>(`/checkins/${checkinId}/like`, {
+      method: "POST",
+    });
+  }
+
+  async unlikeCheckin(checkinId: number): Promise<ApiResponse> {
+    return this.request<ApiResponse>(`/checkins/${checkinId}/unlike`, {
+      method: "DELETE",
+    });
+  }
+
+  async getLikes(
+    checkinId: number,
+    page?: number,
+    limit?: number
+  ): Promise<PaginatedResponse<any>> {
+    const params = new URLSearchParams();
+    if (page) params.append("page", page.toString());
+    if (limit) params.append("limit", limit.toString());
+    const queryString = params.toString();
+    return this.request<PaginatedResponse<any>>(
+      `/checkins/${checkinId}/likes${queryString ? `?${queryString}` : ""}`
+    );
+  }
+
+  async hasLiked(checkinId: number): Promise<{ hasLiked: boolean }> {
+    return this.request<{ hasLiked: boolean }>(
+      `/checkins/${checkinId}/has-liked`
+    );
+  }
+
+  async getLikesCount(checkinId: number): Promise<{ count: number }> {
+    return this.request<{ count: number }>(
+      `/checkins/${checkinId}/likes-count`
     );
   }
 

@@ -108,9 +108,9 @@ const ChallengeDetail = () => {
             {challenge.topExplorers && challenge.topExplorers.length > 0 ? (
               challenge.topExplorers.slice(0, 3).map((explorer, index) => (
                 <div key={explorer.id} className={styles["join__item"]}>
-                  <img
-                    src={explorer.user.avatar || avatar1}
-                    alt={explorer.user.name}
+                  <img 
+                    src={explorer.user.avatar || avatar1} 
+                    alt={explorer.user.name} 
                   />
                 </div>
               ))
@@ -128,7 +128,9 @@ const ChallengeDetail = () => {
               </>
             )}
           </div>
-          <p>{challenge.participantsCount || 0} travelers are participating</p>
+          <p>
+            {challenge.participantsCount || 0} travelers are participating
+          </p>
         </div>
         <div className={styles["detailTop__row"]}>
           <div className={styles["detailTop__col"]}>
@@ -151,10 +153,7 @@ const ChallengeDetail = () => {
       </div>
       <div className={styles["detail__col"]}>
         <div className={styles["detailMain"]}>
-          <div
-            className={styles["detailMain__video"]}
-            aria-label="Challenge video"
-          >
+          <div className={styles["detailMain__video"]} aria-label="Challenge video">
             {challenge.videoUrl ? (
               <iframe
                 src={challenge.videoUrl}
@@ -241,10 +240,7 @@ const ChallengeDetail = () => {
                       {index < 2 && (
                         <div className={styles["destsItem__images"]}>
                           <div className={styles["destsItem__image"]}>
-                            <img
-                              src={destination.imageUrl}
-                              alt={destination.name}
-                            />
+                            <img src={destination.imageUrl} alt={destination.name} />
                           </div>
                           <div className={styles["destsItem__image"]}>
                             <img src={destImage2} alt="image" />
@@ -280,14 +276,15 @@ const ChallengeDetail = () => {
           </div>
           <div className={styles["pro"]}>
             <ul className={styles["pro__tips"]}>
-              {Array.isArray(challenge.proTips) &&
-              challenge.proTips.length > 0 ? (
-                challenge.proTips.map((tip: ProTip, index: number) => (
-                  <li key={index}>
-                    <span>{index + 1}</span>
-                    <p>{tip.tip}</p>
-                  </li>
-                ))
+              {challenge.proTips && Array.isArray(challenge.proTips) && challenge.proTips.length > 0 ? (
+                challenge.proTips.map(
+                  (proTip, index: number) => (
+                    <li key={proTip.id || index}>
+                      <span>{index + 1}</span>
+                      <p>{proTip.tip}</p>
+                    </li>
+                  )
+                )
               ) : (
                 <li>
                   <span>1</span>
@@ -332,18 +329,15 @@ const ChallengeDetail = () => {
               </div>
               <div className={styles["pro__col"]}>
                 <h6>Total Distance</h6>
-                <p>
-                  {challenge.totalDistance
-                    ? `${challenge.totalDistance} km`
-                    : "~100 km"}
-                </p>
+                <p>{challenge.totalDistance ? `${challenge.totalDistance} km` : "~100 km"}</p>
               </div>
               <div className={styles["pro__col"]}>
                 <h6>Cost Range</h6>
                 <p>
-                  {challenge.minCost && challenge.maxCost
+                  {challenge.minCost && challenge.maxCost 
                     ? `$${challenge.minCost} - $${challenge.maxCost}`
-                    : "$100 - $200"}
+                    : "$100 - $200"
+                  }
                 </p>
               </div>
             </div>
@@ -355,21 +349,21 @@ const ChallengeDetail = () => {
             <h6>Top Explorers</h6>
           </div>
           <div className={styles["explorers"]}>
-            {Array.isArray(challenge.topExplorers) &&
-            challenge.topExplorers.length > 0 ? (
+            {Array.isArray(challenge.topExplorers) && challenge.topExplorers.length > 0 ? (
               challenge.topExplorers.map((explorer, index) => (
                 <div key={explorer.id} className={styles["explorersItem"]}>
                   <div className={styles["explorersItem__avatar"]}>
-                    <img
-                      src={explorer.user.avatar || explorer1}
-                      alt={explorer.user.name}
+                    <img 
+                      src={explorer.user.avatar || explorer1} 
+                      alt={explorer.user.name} 
                     />
                   </div>
                   <div className={styles["explorersItem__name"]}>
                     <h6>{explorer.user.name}</h6>
                     <p>
-                      Completed in {explorer.completionTime} days • Level{" "}
-                      {explorer.user.level} •{explorer.user.totalXp} XP
+                      Completed in {explorer.completionTime} days • 
+                      Level {explorer.user.level} • 
+                      {explorer.user.totalXp} XP
                     </p>
                   </div>
                 </div>
